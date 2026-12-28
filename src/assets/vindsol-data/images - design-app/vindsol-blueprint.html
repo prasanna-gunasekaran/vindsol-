@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VindSol — Blueprint Concept</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary-l:#1E56D6; --accent-l:#0FAEBD; --bg-l:#EEF2F8; --surface-l:#FFFFFF;
+    --surface-alt-l:#E3EAF4; --border-l:#C6D2E6; --text-l:#0D1626; --muted-l:#5C6C87; --line-l:#D3DEF0;
+
+    --primary-d:#5C93FF; --accent-d:#3FE0E8; --bg-d:#070C16; --surface-d:#0E1728;
+    --surface-alt-d:#121F36; --border-d:#1F3050; --text-d:#E7EEFB; --muted-d:#7C8CAA; --line-d:#152443;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:'Inter',sans-serif; background:#E7E9ED; color:#0D1626; padding:40px 20px 80px; }
+  h1.page-title{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:22px; text-align:center; margin:0 0 6px; text-transform:uppercase; letter-spacing:.04em;}
+  p.page-sub{ text-align:center; color:#5B6A80; font-size:12.5px; margin:0 0 28px; font-family:'IBM Plex Mono',monospace; }
+  .controls{ display:flex; justify-content:center; gap:10px; margin-bottom:36px; }
+  .seg{ display:flex; background:#fff; border:1px solid #C6D2E6; border-radius:4px; padding:3px; }
+  .seg button{ border:none; background:transparent; padding:9px 16px; border-radius:2px; font-family:'IBM Plex Mono',monospace;
+    font-weight:600; font-size:11.5px; cursor:pointer; color:#5C6C87; text-transform:uppercase; letter-spacing:.04em;}
+  .seg button.active{ background:#1E56D6; color:#fff; }
+
+  .stage{ display:flex; gap:48px; justify-content:center; flex-wrap:wrap; }
+  .frame-col{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .frame-label{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:#8592A6; }
+
+  .phone{ width:340px; height:706px; border-radius:20px; padding:12px; position:relative;
+    box-shadow:0 30px 60px -20px rgba(13,22,38,.35), 0 0 0 1px rgba(13,22,38,.08); }
+  .phone.light{ background:#D9E0EC; }
+  .phone.dark{ background:#0A1120; }
+  .screen{ width:100%; height:100%; border-radius:10px; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .screen.light{ background:var(--bg-l); color:var(--text-l);
+    background-image:linear-gradient(var(--line-l) 1px,transparent 1px),linear-gradient(90deg,var(--line-l) 1px,transparent 1px);
+    background-size:16px 16px; }
+  .screen.dark{ background:var(--bg-d); color:var(--text-d);
+    background-image:linear-gradient(var(--line-d) 1px,transparent 1px),linear-gradient(90deg,var(--line-d) 1px,transparent 1px);
+    background-size:16px 16px; }
+
+  .notch{ position:absolute; top:0; left:50%; transform:translateX(-50%); width:110px; height:20px; border-radius:0 0 10px 10px; z-index:5;}
+  .phone.light .notch{ background:#0D1626; }
+  .phone.dark .notch{ background:#000; }
+
+  .appbar{ display:flex; align-items:center; justify-content:space-between; padding:32px 16px 12px; flex-shrink:0;
+    border-bottom:1px dashed var(--border-l); }
+  .screen.light .appbar{ background:rgba(255,255,255,.7); }
+  .screen.dark .appbar{ background:rgba(14,23,40,.75); border-color:var(--border-d); }
+  .brand{ display:flex; align-items:center; gap:8px; }
+  .brand-mark{ width:26px; height:26px; border:1.5px solid var(--primary-l); border-radius:4px; display:flex; align-items:center; justify-content:center; }
+  .screen.dark .brand-mark{ border-color:var(--primary-d); }
+  .brand-mark svg{ width:14px; height:14px; }
+  .brand-word{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:14px; letter-spacing:.02em; text-transform:uppercase;}
+  .icon-btn{ width:30px; height:30px; border:1px solid var(--border-l); border-radius:4px; display:flex; align-items:center; justify-content:center; }
+  .screen.dark .icon-btn{ border-color:var(--border-d); }
+  .icon-btn svg{ width:14px; height:14px; }
+  .screen.light .icon-btn svg{ stroke:var(--text-l); }
+  .screen.dark .icon-btn svg{ stroke:var(--text-d); }
+  .appbar-title{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.03em;}
+
+  .body{ flex:1; overflow-y:auto; padding:12px 14px 90px; }
+  .body::-webkit-scrollbar{ display:none; }
+
+  .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; font-weight:600;
+    margin:16px 2px 10px; display:flex; align-items:center; gap:7px; }
+  .screen.light .eyebrow{ color:var(--primary-l); }
+  .screen.dark .eyebrow{ color:var(--primary-d); }
+  .eyebrow::before{ content:"+"; }
+  .eyebrow::after{ content:""; flex:1; height:1px; background:repeating-linear-gradient(90deg,var(--border-l) 0 4px,transparent 4px 8px); }
+  .screen.dark .eyebrow::after{ background:repeating-linear-gradient(90deg,var(--border-d) 0 4px,transparent 4px 8px); }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+
+  .tile{ border-radius:6px; padding:12px 11px 11px; display:flex; flex-direction:column; gap:18px; position:relative;
+    border:1px solid var(--border-l); }
+  .screen.light .tile{ background:#fff; }
+  .screen.dark .tile{ background:var(--surface-d); border-color:var(--border-d); }
+  .tile::before, .tile::after{ content:""; position:absolute; width:7px; height:7px; border-color:var(--primary-l); }
+  .screen.dark .tile::before, .screen.dark .tile::after{ border-color:var(--primary-d); }
+  .tile::before{ top:-1px; left:-1px; border-top:2px solid; border-left:2px solid; }
+  .tile::after{ bottom:-1px; right:-1px; border-bottom:2px solid; border-right:2px solid; }
+  .tile-ic{ width:32px; height:32px; border:1px solid var(--primary-l); border-radius:4px; display:flex; align-items:center; justify-content:center; }
+  .screen.dark .tile-ic{ border-color:var(--primary-d); }
+  .tile-ic svg{ width:16px; height:16px; }
+  .screen.light .tile-ic svg{ stroke:var(--primary-l); }
+  .screen.dark .tile-ic svg{ stroke:var(--primary-d); }
+  .tile-title{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:12.5px; text-transform:uppercase; letter-spacing:.02em;}
+  .tile-sub{ font-size:10.5px; color:var(--muted-l); margin-top:3px; font-family:'IBM Plex Mono',monospace;}
+  .screen.dark .tile-sub{ color:var(--muted-d); }
+
+  .solar-card{ border-radius:6px; padding:14px; border:1px dashed var(--accent-l); position:relative; }
+  .screen.dark .solar-card{ border-color:var(--accent-d); }
+  .screen.light .solar-card{ background:rgba(15,174,189,.06); }
+  .screen.dark .solar-card{ background:rgba(63,224,232,.06); }
+  .solar-card .tile-title{ font-size:13px; }
+  .solar-card .tile-sub{ margin-top:4px; }
+  .solar-row{ display:flex; gap:8px; margin-top:10px; }
+  .solar-pill{ flex:1; border:1px solid var(--border-l); border-radius:4px; padding:8px 9px; display:flex; align-items:center; gap:7px;
+    font-size:10.5px; font-weight:600; font-family:'IBM Plex Mono',monospace; text-transform:uppercase; }
+  .screen.dark .solar-pill{ border-color:var(--border-d); }
+  .solar-pill svg{ width:13px; height:13px; stroke:var(--accent-l); flex-shrink:0;}
+  .screen.dark .solar-pill svg{ stroke:var(--accent-d); }
+
+  .bottomnav{ position:absolute; left:12px; right:12px; bottom:12px; height:56px; border-radius:8px; display:flex;
+    align-items:center; justify-content:space-around; z-index:4; border:1px solid var(--border-l); }
+  .screen.light .bottomnav{ background:rgba(255,255,255,.92); }
+  .screen.dark .bottomnav{ background:rgba(14,23,40,.92); border-color:var(--border-d); }
+  .navitem{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:8.5px; font-weight:700; font-family:'IBM Plex Mono',monospace; text-transform:uppercase;}
+  .navitem svg{ width:16px; height:16px; }
+  .navitem.active{ color:var(--primary-l); }
+  .screen.dark .navitem.active{ color:var(--primary-d); }
+  .navitem:not(.active){ color:var(--muted-l); }
+  .screen.dark .navitem:not(.active){ color:var(--muted-d); }
+  .navitem:not(.active) svg{ stroke:var(--muted-l); }
+  .screen.dark .navitem:not(.active) svg{ stroke:var(--muted-d); }
+  .navitem.active svg{ stroke:var(--primary-l); }
+  .screen.dark .navitem.active svg{ stroke:var(--primary-d); }
+
+  .calc-appbar{ display:flex; align-items:center; gap:10px; padding:32px 14px 0; }
+  .backbtn{ width:28px; height:28px; display:flex; align-items:center; justify-content:center; border:1px solid var(--border-l); border-radius:4px;}
+  .screen.dark .backbtn{ border-color:var(--border-d); }
+  .backbtn svg{ width:15px; height:15px; }
+  .screen.light .backbtn svg{ stroke:var(--text-l); }
+  .screen.dark .backbtn svg{ stroke:var(--text-d); }
+
+  .method-tabs{ display:flex; margin:14px 14px 6px; border:1px solid var(--border-l); border-radius:4px; padding:3px; }
+  .screen.dark .method-tabs{ border-color:var(--border-d); }
+  .method-tabs button{ flex:1; border:none; background:transparent; padding:7px; border-radius:2px; font-family:'IBM Plex Mono',monospace;
+    font-weight:700; font-size:11px; cursor:pointer; color:var(--muted-l); text-transform:uppercase; letter-spacing:.03em;}
+  .screen.dark .method-tabs button{ color:var(--muted-d); }
+  .method-tabs button.on{ background:var(--primary-l); color:#fff; }
+  .screen.dark .method-tabs button.on{ background:var(--primary-d); color:#050B16; }
+
+  .card{ border-radius:6px; padding:14px; margin:11px 0; border:1px solid var(--border-l); position:relative; }
+  .screen.light .card{ background:rgba(255,255,255,.85); }
+  .screen.dark .card{ background:rgba(14,23,40,.85); border-color:var(--border-d); }
+  .card-title{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:11.5px; margin-bottom:11px; text-transform:uppercase; letter-spacing:.03em;
+    display:flex; align-items:center; gap:6px;}
+  .card-title::before{ content:""; width:6px; height:6px; background:var(--accent-l); display:inline-block; }
+  .screen.dark .card-title::before{ background:var(--accent-d); }
+
+  .field{ display:flex; align-items:center; gap:9px; border-radius:4px; padding:9px 10px; margin-bottom:8px; border:1px solid var(--border-l); }
+  .screen.light .field{ background:var(--surface-alt-l); }
+  .screen.dark .field{ background:var(--surface-alt-d); border-color:var(--border-d); }
+  .field svg{ width:14px; height:14px; flex-shrink:0; }
+  .screen.light .field svg{ stroke:var(--primary-l); }
+  .screen.dark .field svg{ stroke:var(--primary-d); }
+  .field-text{ display:flex; flex-direction:column; flex:1; }
+  .field-label{ font-size:9px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted-l); font-weight:700; font-family:'IBM Plex Mono',monospace;}
+  .screen.dark .field-label{ color:var(--muted-d); }
+  .field-value{ font-size:13px; font-weight:600; font-family:'IBM Plex Mono',monospace; }
+
+  .dim-line{ margin:14px 2px 4px; position:relative; height:34px; }
+  .dim-track{ position:absolute; top:16px; left:0; right:0; height:1px; background:var(--muted-l); }
+  .screen.dark .dim-track{ background:var(--muted-d); }
+  .dim-tick{ position:absolute; top:10px; width:1px; height:13px; background:var(--muted-l); }
+  .screen.dark .dim-tick{ background:var(--muted-d); }
+  .dim-flag{ position:absolute; top:-2px; transform:translateX(-50%); font-family:'IBM Plex Mono',monospace; font-size:9.5px; font-weight:700;
+    padding:2px 6px; border-radius:3px; white-space:nowrap; }
+  .screen.light .dim-flag.cold{ background:var(--surface-alt-l); color:var(--primary-l); border:1px solid var(--border-l);}
+  .screen.dark .dim-flag.cold{ background:var(--surface-alt-d); color:var(--primary-d); border:1px solid var(--border-d);}
+  .screen.light .dim-flag.hot{ background:var(--accent-l); color:#fff; }
+  .screen.dark .dim-flag.hot{ background:var(--accent-d); color:#050B16; }
+
+  .stat-row{ display:flex; justify-content:space-between; align-items:baseline; margin-top:12px; padding-top:11px; border-top:1px dashed var(--border-l); }
+  .screen.dark .stat-row{ border-color:var(--border-d); }
+  .stat-label{ font-size:11px; font-weight:600; max-width:58%; line-height:1.35; font-family:'IBM Plex Mono',monospace; text-transform:uppercase;}
+  .stat-value{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:20px; }
+  .screen.light .stat-value{ color:var(--primary-l); }
+  .screen.dark .stat-value{ color:var(--primary-d); }
+  .stat-unit{ font-size:10px; font-weight:600; opacity:.6; margin-left:2px;}
+
+  .total-bar{ position:absolute; left:12px; right:12px; bottom:12px; border-radius:6px; padding:12px 14px; display:flex;
+    align-items:center; justify-content:space-between; z-index:4; border:1px solid; }
+  .screen.light .total-bar{ background:var(--primary-l); border-color:var(--primary-l); }
+  .screen.dark .total-bar{ background:var(--primary-d); border-color:var(--primary-d); }
+  .total-bar .t1{ color:rgba(255,255,255,.85); font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; font-family:'IBM Plex Mono',monospace;}
+  .screen.dark .total-bar .t1{ color:rgba(5,11,22,.7); }
+  .total-bar .t2{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:17px; color:#fff; }
+  .screen.dark .total-bar .t2{ color:#050B16; }
+  .calc-btn{ background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4); color:#fff; font-family:'IBM Plex Mono',monospace; font-weight:700;
+    font-size:11px; padding:8px 14px; border-radius:4px; text-transform:uppercase; }
+  .screen.dark .calc-btn{ background:rgba(5,11,22,.12); border-color:rgba(5,11,22,.35); color:#050B16; }
+
+  .hero-img{ height:140px; border:1px dashed var(--border-l); border-radius:6px; display:flex; align-items:center; justify-content:center; margin-bottom:6px; position:relative; }
+  .screen.dark .hero-img{ border-color:var(--border-d); }
+  .hero-img svg{ width:64px; height:64px; }
+  .screen.light .hero-img svg{ stroke:var(--primary-l); }
+  .screen.dark .hero-img svg{ stroke:var(--primary-d); }
+  .hero-badge{ position:absolute; top:9px; right:9px; font-family:'IBM Plex Mono',monospace; font-size:8.5px; font-weight:700; padding:3px 7px;
+    border:1px solid var(--border-l); text-transform:uppercase; letter-spacing:.04em; }
+  .screen.dark .hero-badge{ border-color:var(--border-d); }
+
+  .spec-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .spec-cell{ border:1px solid var(--border-l); padding:9px; }
+  .screen.dark .spec-cell{ border-color:var(--border-d); }
+  .spec-num{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:15px; }
+  .spec-cap{ font-size:9px; color:var(--muted-l); text-transform:uppercase; letter-spacing:.05em; margin-top:2px; font-family:'IBM Plex Mono',monospace;}
+  .screen.dark .spec-cap{ color:var(--muted-d); }
+
+  .para{ font-size:12px; line-height:1.7; color:var(--muted-l); margin:10px 0; }
+  .screen.dark .para{ color:var(--muted-d); }
+
+  @media (max-width:760px){ .stage{ gap:28px; } .phone{ width:300px; height:624px; } }
+</style>
+</head>
+<body>
+
+<h1 class="page-title">VindSol // Blueprint</h1>
+<p class="page-sub">redesign concept 02 — schematic</p>
+
+<div class="controls">
+  <div class="seg" id="screenSeg">
+    <button class="active" data-screen="home">Home</button>
+    <button data-screen="detail">Product</button>
+    <button data-screen="calc">Calculator</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="frame-col">
+    <div class="frame-label">Light theme</div>
+    <div class="phone light"><div class="notch"></div><div class="screen light" id="screenLight"></div></div>
+  </div>
+  <div class="frame-col">
+    <div class="frame-label">Dark theme</div>
+    <div class="phone dark"><div class="notch"></div><div class="screen dark" id="screenDark"></div></div>
+  </div>
+</div>
+
+<script>
+const ic = {
+  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+  bell:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>',
+  home:'<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+  crosshair:'<circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  headset:'<path d="M3 13a9 9 0 0118 0v5a2 2 0 01-2 2h-1v-7h3"/><path d="M3 13v5a2 2 0 002 2h1v-7H3z"/>',
+  phone:'<path d="M4 5c0 8.5 6.5 15 15 15l3-4-6-2-2 2c-2.5-1-4.5-3-5.5-5.5l2-2-2-6z"/>',
+  house:'<path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
+  building:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/>',
+  wave:'<path d="M2 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 20c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
+  bubbles:'<circle cx="9" cy="15" r="4"/><circle cx="16" cy="9" r="2.5"/><circle cx="17" cy="16.5" r="1.5"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  leaf:'<path d="M5 21c9 0 14-5 14-14V5h-2C8 5 5 12 5 21z"/><path d="M5 21c0-4 2-8 6-11"/>',
+  arrowleft:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  ruler:'<path d="M3 15l6-6 3 3 9-9"/><path d="M14 3h4v4"/>',
+  percent:'<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M18 6L6 18"/>',
+  thermo:'<path d="M12 3v10.5a3.5 3.5 0 11-2 0V3a1 1 0 012 0z"/>',
+  droplet:'<path d="M12 2s7 8 7 13a7 7 0 11-14 0c0-5 7-13 7-13z"/>',
+};
+const I = (name, cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ic[name]}</svg>`;
+
+function homeScreen(){
+  return `
+  <div class="appbar">
+    <div class="icon-btn">${I('menu')}</div>
+    <div class="brand"><div class="brand-mark">${I('crosshair')}</div><div class="brand-word">VindSol</div></div>
+    <div class="icon-btn">${I('bell')}</div>
+  </div>
+  <div class="body">
+    <div class="eyebrow">01 — Air source</div>
+    <div class="grid2">
+      <div class="tile"><div class="tile-ic">${I('house')}</div><div><div class="tile-title">Domestic</div><div class="tile-sub">55°C · retrofit</div></div></div>
+      <div class="tile"><div class="tile-ic">${I('building')}</div><div><div class="tile-title">Commercial</div><div class="tile-sub">multi-unit</div></div></div>
+      <div class="tile"><div class="tile-ic">${I('wave')}</div><div><div class="tile-title">Swim pool</div><div class="tile-sub">−70% cost</div></div></div>
+      <div class="tile"><div class="tile-ic">${I('bubbles')}</div><div><div class="tile-title">Spa pool</div><div class="tile-sub">compact</div></div></div>
+    </div>
+    <div class="eyebrow">02 — Thermodynamic solar</div>
+    <div class="solar-card">
+      <div class="tile-title">Domestic + commercial panels</div>
+      <div class="tile-sub">hybrid solar-thermal · heat pump backup</div>
+      <div class="solar-row">
+        <div class="solar-pill">${I('sun')} Domestic</div>
+        <div class="solar-pill">${I('leaf')} Commercial</div>
+      </div>
+    </div>
+  </div>
+  <div class="bottomnav">
+    <div class="navitem active">${I('home')}<span>Home</span></div>
+    <div class="navitem">${I('crosshair')}<span>Compare</span></div>
+    <div class="navitem">${I('headset')}<span>Support</span></div>
+    <div class="navitem">${I('phone')}<span>Call</span></div>
+  </div>`;
+}
+
+function detailScreen(){
+  return `
+  <div class="appbar">
+    <div class="icon-btn">${I('menu')}</div>
+    <div class="appbar-title">Domestic unit</div>
+    <div class="icon-btn">${I('bell')}</div>
+  </div>
+  <div class="body">
+    <div class="hero-img">${I('house')}<div class="hero-badge">Spec R410a</div></div>
+    <div class="spec-grid">
+      <div class="spec-cell"><div class="spec-num">55°C</div><div class="spec-cap">Max output</div></div>
+      <div class="spec-cell"><div class="spec-num">Mono</div><div class="spec-cap">Format</div></div>
+      <div class="spec-cell"><div class="spec-num">Cu</div><div class="spec-cap">Tube-in-tube</div></div>
+      <div class="spec-cell"><div class="spec-num">Retrofit</div><div class="spec-cap">Install</div></div>
+    </div>
+    <div class="eyebrow">03 — Overview</div>
+    <p class="para">Efficient hot water generation without auxiliary electric heating. Engineered for retrofit onto any existing geyser or new install, non-intrusive by design.</p>
+    <div class="eyebrow">04 — Built for</div>
+    <div class="grid2">
+      <div class="tile"><div class="tile-ic">${I('leaf')}</div><div><div class="tile-title">Low carbon</div><div class="tile-sub">cuts CO₂</div></div></div>
+      <div class="tile"><div class="tile-ic">${I('droplet')}</div><div><div class="tile-title">24h supply</div><div class="tile-sub">day / night</div></div></div>
+    </div>
+  </div>`;
+}
+
+function calcScreen(){
+  return `
+  <div class="calc-appbar">
+    <div class="backbtn">${I('arrowleft')}</div>
+    <div class="appbar-title">Pool calculator</div>
+  </div>
+  <div class="method-tabs">
+    <button class="on" data-m="1">Method 1</button>
+    <button data-m="2">Method 2</button>
+  </div>
+  <div class="body" style="padding-top:2px;">
+    <div class="card">
+      <div class="card-title">Surface heating capacity</div>
+      <div class="field">${I('ruler')}<div class="field-text"><span class="field-label">Length</span><span class="field-value">12 m</span></div></div>
+      <div class="field">${I('ruler')}<div class="field-text"><span class="field-label">Width</span><span class="field-value">6 m</span></div></div>
+      <div class="field">${I('thermo')}<div class="field-text"><span class="field-label">Avg heat loss</span><span class="field-value">4 °C</span></div></div>
+      <div class="stat-row"><div class="stat-label">Heat cap. Q2</div><div><span class="stat-value">59.7</span><span class="stat-unit">kW/h</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Supply heating capacity</div>
+      <div class="field">${I('droplet')}<div class="field-text"><span class="field-label">Pool volume</span><span class="field-value">100 m³</span></div></div>
+      <div class="field">${I('percent')}<div class="field-text"><span class="field-label">Water supply</span><span class="field-value">5%</span></div></div>
+      <div class="dim-line">
+        <div class="dim-track"></div>
+        <div class="dim-tick" style="left:22%;"></div>
+        <div class="dim-tick" style="left:78%;"></div>
+        <div class="dim-flag cold" style="left:22%;">15°C</div>
+        <div class="dim-flag hot" style="left:78%;">28°C</div>
+      </div>
+      <div class="stat-row"><div class="stat-label">Heat cap. Q3</div><div><span class="stat-value">3.15</span><span class="stat-unit">kW/h</span></div></div>
+    </div>
+    <div style="height:70px;"></div>
+  </div>
+  <div class="total-bar">
+    <div><div class="t1">Total heating capacity</div><div class="t2">62.86 kW/h</div></div>
+    <button class="calc-btn">Recalc</button>
+  </div>`;
+}
+
+const screens = { home: homeScreen, detail: detailScreen, calc: calcScreen };
+const lightEl = document.getElementById('screenLight');
+const darkEl = document.getElementById('screenDark');
+function render(name){
+  const html = screens[name]();
+  lightEl.innerHTML = html; darkEl.innerHTML = html;
+  bindMethodTabs();
+}
+function bindMethodTabs(){
+  [lightEl, darkEl].forEach(root=>{
+    root.querySelectorAll('.method-tabs button').forEach(b=>b.addEventListener('click', ()=>{
+      [lightEl, darkEl].forEach(r=> r.querySelectorAll('.method-tabs button').forEach(x=>x.classList.toggle('on', x.dataset.m===b.dataset.m)));
+    }));
+  });
+}
+document.querySelectorAll('#screenSeg button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#screenSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    render(btn.dataset.screen);
+  });
+});
+render('home');
+</script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VindSol — Copper Concept</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-l:#1D2733; --copper-l:#B5652E; --copper-soft-l:#D98B52; --bronze-l:#7A6A52;
+    --bg-l:#F1EDE5; --surface-l:#FBF9F5; --surface-alt-l:#E9E2D6; --border-l:#DCD2C0; --text-l:#20211D; --muted-l:#726B5C;
+
+    --ink-d:#E7E1D6; --copper-d:#E08A4C; --copper-soft-d:#F0A96E;
+    --bg-d:#141110; --surface-d:#1B1715; --surface-alt-d:#231D1A; --border-d:#332B25; --text-d:#EFE9DF; --muted-d:#9C9184;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; font-family:'Inter',sans-serif; background:#E5E0D6; color:#20211D; padding:40px 20px 80px; }
+  h1.page-title{ font-family:'Fraunces',serif; font-weight:600; font-size:27px; text-align:center; margin:0 0 6px; letter-spacing:-.01em;}
+  p.page-sub{ text-align:center; color:#847A68; font-size:13px; margin:0 0 28px; font-family:'IBM Plex Mono',monospace; letter-spacing:.03em;}
+  .controls{ display:flex; justify-content:center; gap:10px; margin-bottom:36px; }
+  .seg{ display:flex; background:#FBF9F5; border:1px solid #DCD2C0; border-radius:999px; padding:4px; }
+  .seg button{ border:none; background:transparent; padding:9px 18px; border-radius:999px; font-family:'Fraunces',serif;
+    font-weight:600; font-size:13px; cursor:pointer; color:#726B5C; }
+  .seg button.active{ background:#B5652E; color:#fff; }
+
+  .stage{ display:flex; gap:48px; justify-content:center; flex-wrap:wrap; }
+  .frame-col{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .frame-label{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:#948A78; }
+
+  .phone{ width:340px; height:706px; border-radius:44px; padding:14px; position:relative;
+    box-shadow:0 30px 60px -20px rgba(32,33,29,.4), 0 0 0 1px rgba(32,33,29,.08); }
+  .phone.light{ background:linear-gradient(160deg,#E5DDCD,#D6C9B2); }
+  .phone.dark{ background:linear-gradient(160deg,#211a15,#120e0b); }
+  .screen{ width:100%; height:100%; border-radius:32px; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .screen.light{ background:var(--bg-l); color:var(--text-l); }
+  .screen.dark{ background:var(--bg-d); color:var(--text-d); }
+
+  .notch{ position:absolute; top:0; left:50%; transform:translateX(-50%); width:120px; height:24px; border-radius:0 0 16px 16px; z-index:5;}
+  .phone.light .notch{ background:#20211D; }
+  .phone.dark .notch{ background:#000; }
+
+  .appbar{ display:flex; align-items:center; justify-content:space-between; padding:34px 18px 12px; flex-shrink:0; }
+  .screen.light .appbar{ background:var(--surface-l); border-bottom:1px solid var(--border-l);}
+  .screen.dark .appbar{ background:var(--surface-d); border-bottom:1px solid var(--border-d);}
+  .brand{ display:flex; align-items:center; gap:9px; }
+  .brand-mark{ width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 35% 30%, var(--copper-soft-l), var(--copper-l)); }
+  .screen.dark .brand-mark{ background:radial-gradient(circle at 35% 30%, var(--copper-soft-d), var(--copper-d)); }
+  .brand-mark svg{ width:14px; height:14px; stroke:#fff; }
+  .brand-word{ font-family:'Fraunces',serif; font-weight:600; font-size:18px; letter-spacing:-.01em; }
+  .icon-btn{ width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--border-l);}
+  .screen.dark .icon-btn{ border-color:var(--border-d); }
+  .icon-btn svg{ width:15px; height:15px; }
+  .screen.light .icon-btn svg{ stroke:var(--text-l); }
+  .screen.dark .icon-btn svg{ stroke:var(--text-d); }
+  .appbar-title{ font-family:'Fraunces',serif; font-weight:600; font-size:17px; }
+
+  .body{ flex:1; overflow-y:auto; padding:16px 16px 90px; }
+  .body::-webkit-scrollbar{ display:none; }
+
+  .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:600;
+    margin:20px 2px 10px; color:var(--copper-l); display:flex; align-items:center; gap:8px;}
+  .screen.dark .eyebrow{ color:var(--copper-d); }
+  .eyebrow::after{ content:""; flex:1; height:1px; background:var(--border-l); }
+  .screen.dark .eyebrow::after{ background:var(--border-d); }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+  .tile{ border-radius:16px; padding:14px 12px 13px; display:flex; flex-direction:column; gap:20px; position:relative;
+    border:1px solid var(--border-l); }
+  .screen.light .tile{ background:var(--surface-l); box-shadow:0 3px 10px rgba(32,33,29,.05);}
+  .screen.dark .tile{ background:var(--surface-d); border-color:var(--border-d); }
+  .tile::before{ content:""; position:absolute; top:9px; right:9px; width:5px; height:5px; border-radius:50%;
+    background:var(--border-l); box-shadow:-9px 0 var(--border-l); }
+  .screen.dark .tile::before{ background:var(--border-d); box-shadow:-9px 0 var(--border-d); }
+  .tile-ic{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:var(--surface-alt-l); }
+  .screen.dark .tile-ic{ background:var(--surface-alt-d); }
+  .tile-ic svg{ width:18px; height:18px; }
+  .screen.light .tile-ic svg{ stroke:var(--copper-l); }
+  .screen.dark .tile-ic svg{ stroke:var(--copper-d); }
+  .tile-title{ font-family:'Fraunces',serif; font-weight:600; font-size:14.5px; }
+  .tile-sub{ font-size:10.5px; color:var(--muted-l); margin-top:3px; font-family:'IBM Plex Mono',monospace;}
+  .screen.dark .tile-sub{ color:var(--muted-d); }
+
+  .solar-card{ border-radius:16px; padding:16px; border:1px solid var(--border-l); position:relative; overflow:hidden; }
+  .screen.light .solar-card{ background:linear-gradient(150deg,#231B14,#161210); color:#F0E9DC; }
+  .screen.dark .solar-card{ background:linear-gradient(150deg,#2A2019,#171310); color:#F0E9DC; }
+  .solar-card .tile-title{ font-size:16px; }
+  .solar-card .tile-sub{ color:rgba(240,233,220,.65); }
+  .solar-row{ display:flex; gap:10px; margin-top:10px;}
+  .solar-pill{ flex:1; background:rgba(240,233,220,.08); border:1px solid rgba(240,233,220,.16); border-radius:999px;
+    padding:9px 10px; display:flex; align-items:center; gap:8px; font-size:11.5px; font-weight:600; font-family:'IBM Plex Mono',monospace;}
+  .solar-pill svg{ width:14px; height:14px; stroke:var(--copper-soft-l); flex-shrink:0;}
+
+  .bottomnav{ position:absolute; left:14px; right:14px; bottom:14px; height:60px; border-radius:999px; display:flex;
+    align-items:center; justify-content:space-around; z-index:4; backdrop-filter:blur(14px); }
+  .screen.light .bottomnav{ background:rgba(251,249,245,.9); border:1px solid var(--border-l); box-shadow:0 10px 30px rgba(32,33,29,.12);}
+  .screen.dark .bottomnav{ background:rgba(27,23,21,.9); border:1px solid var(--border-d); box-shadow:0 10px 30px rgba(0,0,0,.4);}
+  .navitem{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:9px; font-weight:600; font-family:'IBM Plex Mono',monospace;}
+  .navitem svg{ width:17px; height:17px; }
+  .navitem.active{ color:var(--copper-l); }
+  .screen.dark .navitem.active{ color:var(--copper-d); }
+  .navitem:not(.active){ color:var(--muted-l); }
+  .screen.dark .navitem:not(.active){ color:var(--muted-d); }
+  .navitem:not(.active) svg{ stroke:var(--muted-l); }
+  .screen.dark .navitem:not(.active) svg{ stroke:var(--muted-d); }
+  .navitem.active svg{ stroke:var(--copper-l); }
+  .screen.dark .navitem.active svg{ stroke:var(--copper-d); }
+
+  .calc-appbar{ display:flex; align-items:center; gap:10px; padding:34px 16px 0; }
+  .backbtn{ width:30px; height:30px; display:flex; align-items:center; justify-content:center; }
+  .backbtn svg{ width:17px; height:17px; }
+  .screen.light .backbtn svg{ stroke:var(--text-l); }
+  .screen.dark .backbtn svg{ stroke:var(--text-d); }
+
+  .method-tabs{ display:flex; margin:14px 16px 6px; border-radius:999px; padding:3px; border:1px solid var(--border-l); }
+  .screen.dark .method-tabs{ border-color:var(--border-d); }
+  .method-tabs button{ flex:1; border:none; background:transparent; padding:8px; border-radius:999px; font-family:'Fraunces',serif;
+    font-weight:600; font-size:12.5px; cursor:pointer; color:var(--muted-l); }
+  .screen.dark .method-tabs button{ color:var(--muted-d); }
+  .method-tabs button.on{ background:var(--copper-l); color:#fff; }
+  .screen.dark .method-tabs button.on{ background:var(--copper-d); color:#1B1715; }
+
+  .card{ border-radius:18px; padding:16px; margin:12px 0; border:1px solid var(--border-l); }
+  .screen.light .card{ background:var(--surface-l); box-shadow:0 3px 10px rgba(32,33,29,.05);}
+  .screen.dark .card{ background:var(--surface-d); }
+  .card-title{ font-family:'Fraunces',serif; font-weight:600; font-size:14.5px; margin-bottom:12px; }
+
+  .field{ display:flex; align-items:center; gap:10px; border-radius:12px; padding:10px 12px; margin-bottom:9px; border:1px solid var(--border-l); }
+  .screen.light .field{ background:var(--surface-alt-l); }
+  .screen.dark .field{ background:var(--surface-alt-d); border-color:var(--border-d); }
+  .field svg{ width:15px; height:15px; flex-shrink:0; }
+  .screen.light .field svg{ stroke:var(--copper-l); }
+  .screen.dark .field svg{ stroke:var(--copper-d); }
+  .field-text{ display:flex; flex-direction:column; flex:1; }
+  .field-label{ font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted-l); font-weight:600; font-family:'IBM Plex Mono',monospace;}
+  .screen.dark .field-label{ color:var(--muted-d); }
+  .field-value{ font-size:14px; font-weight:600; font-family:'IBM Plex Mono',monospace; }
+
+  /* gauge dial - signature element */
+  .gauge{ display:flex; align-items:center; gap:14px; margin:14px 2px 4px; }
+  .gauge svg{ width:64px; height:64px; flex-shrink:0; }
+  .gauge-meta{ font-size:11px; color:var(--muted-l); font-family:'IBM Plex Mono',monospace; line-height:1.6;}
+  .screen.dark .gauge-meta{ color:var(--muted-d); }
+  .gauge-meta b{ color:var(--text-l); font-weight:700; }
+  .screen.dark .gauge-meta b{ color:var(--text-d); }
+
+  .stat-row{ display:flex; justify-content:space-between; align-items:baseline; margin-top:12px; padding-top:12px; border-top:1px dashed var(--border-l); }
+  .screen.dark .stat-row{ border-color:var(--border-d); }
+  .stat-label{ font-size:12px; font-weight:600; max-width:60%; line-height:1.3; font-family:'IBM Plex Mono',monospace;}
+  .stat-value{ font-family:'Fraunces',serif; font-weight:700; font-size:23px; }
+  .screen.light .stat-value{ color:var(--copper-l); }
+  .screen.dark .stat-value{ color:var(--copper-d); }
+  .stat-unit{ font-size:11px; font-weight:500; opacity:.6; margin-left:2px;}
+
+  .total-bar{ position:absolute; left:14px; right:14px; bottom:14px; border-radius:18px; padding:12px 16px; display:flex;
+    align-items:center; justify-content:space-between; z-index:4; }
+  .screen.light .total-bar{ background:var(--ink-l); box-shadow:0 14px 30px rgba(29,39,51,.35);}
+  .screen.dark .total-bar{ background:var(--copper-d); box-shadow:0 14px 30px rgba(0,0,0,.5);}
+  .total-bar .t1{ color:rgba(255,255,255,.7); font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; font-family:'IBM Plex Mono',monospace;}
+  .screen.dark .total-bar .t1{ color:rgba(27,23,21,.65); }
+  .total-bar .t2{ font-family:'Fraunces',serif; font-weight:700; font-size:19px; color:#fff; }
+  .screen.dark .total-bar .t2{ color:#1B1715; }
+  .calc-btn{ background:rgba(255,255,255,.14); border:none; color:#fff; font-family:'Fraunces',serif; font-weight:600;
+    font-size:12.5px; padding:9px 16px; border-radius:999px; }
+  .screen.dark .calc-btn{ background:rgba(27,23,21,.14); color:#1B1715; }
+
+  .hero-img{ height:150px; border-radius:18px; display:flex; align-items:center; justify-content:center; margin-bottom:6px; position:relative; overflow:hidden; }
+  .screen.light .hero-img{ background:linear-gradient(160deg,#EDE6D8,#DED1B9); }
+  .screen.dark .hero-img{ background:linear-gradient(160deg,#231D1A,#161210); }
+  .hero-img svg{ width:70px; height:70px; }
+  .screen.light .hero-img svg{ stroke:var(--copper-l); }
+  .screen.dark .hero-img svg{ stroke:var(--copper-d); }
+  .hero-badge{ position:absolute; top:10px; right:10px; font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600;
+    padding:4px 9px; border-radius:999px; text-transform:uppercase; letter-spacing:.05em; }
+  .screen.light .hero-badge{ background:#fff; color:var(--copper-l); border:1px solid var(--border-l); }
+  .screen.dark .hero-badge{ background:var(--surface-d); color:var(--copper-d); border:1px solid var(--border-d); }
+
+  .spec-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .spec-cell{ border-radius:12px; padding:10px; border:1px solid var(--border-l); }
+  .screen.light .spec-cell{ background:var(--surface-alt-l); }
+  .screen.dark .spec-cell{ background:var(--surface-alt-d); border-color:var(--border-d); }
+  .spec-num{ font-family:'Fraunces',serif; font-weight:700; font-size:16px; }
+  .spec-cap{ font-size:9.5px; color:var(--muted-l); text-transform:uppercase; letter-spacing:.05em; margin-top:2px; font-family:'IBM Plex Mono',monospace;}
+  .screen.dark .spec-cap{ color:var(--muted-d); }
+
+  .para{ font-size:12.5px; line-height:1.7; color:var(--muted-l); margin:10px 0; }
+  .screen.dark .para{ color:var(--muted-d); }
+
+  @media (max-width:760px){ .stage{ gap:28px; } .phone{ width:300px; height:624px; } }
+</style>
+</head>
+<body>
+
+<h1 class="page-title">VindSol — Copper</h1>
+<p class="page-sub">redesign concept 03 · instrument heritage</p>
+
+<div class="controls">
+  <div class="seg" id="screenSeg">
+    <button class="active" data-screen="home">Home</button>
+    <button data-screen="detail">Product</button>
+    <button data-screen="calc">Calculator</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="frame-col">
+    <div class="frame-label">Light theme</div>
+    <div class="phone light"><div class="notch"></div><div class="screen light" id="screenLight"></div></div>
+  </div>
+  <div class="frame-col">
+    <div class="frame-label">Dark theme</div>
+    <div class="phone dark"><div class="notch"></div><div class="screen dark" id="screenDark"></div></div>
+  </div>
+</div>
+
+<script>
+const ic = {
+  menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+  bell:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>',
+  home:'<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+  ring:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',
+  headset:'<path d="M3 13a9 9 0 0118 0v5a2 2 0 01-2 2h-1v-7h3"/><path d="M3 13v5a2 2 0 002 2h1v-7H3z"/>',
+  phone:'<path d="M4 5c0 8.5 6.5 15 15 15l3-4-6-2-2 2c-2.5-1-4.5-3-5.5-5.5l2-2-2-6z"/>',
+  house:'<path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
+  building:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/>',
+  wave:'<path d="M2 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 20c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
+  bubbles:'<circle cx="9" cy="15" r="4"/><circle cx="16" cy="9" r="2.5"/><circle cx="17" cy="16.5" r="1.5"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  leaf:'<path d="M5 21c9 0 14-5 14-14V5h-2C8 5 5 12 5 21z"/><path d="M5 21c0-4 2-8 6-11"/>',
+  arrowleft:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  ruler:'<path d="M3 15l6-6 3 3 9-9"/><path d="M14 3h4v4"/>',
+  percent:'<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M18 6L6 18"/>',
+  thermo:'<path d="M12 3v10.5a3.5 3.5 0 11-2 0V3a1 1 0 012 0z"/>',
+  droplet:'<path d="M12 2s7 8 7 13a7 7 0 11-14 0c0-5 7-13 7-13z"/>',
+};
+const I = (name, cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic[name]}</svg>`;
+
+function gaugeSVG(pct, colorVar){
+  // semicircle gauge from -90deg to 90deg
+  const r = 26, cx=32, cy=32;
+  const angle = -90 + pct*180;
+  const rad = angle*Math.PI/180;
+  const nx = cx + r*Math.cos(rad), ny = cy + r*Math.sin(rad);
+  return `<svg viewBox="0 0 64 40">
+    <path d="M 6 32 A 26 26 0 0 1 58 32" fill="none" stroke="var(--border-l)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 6 32 A 26 26 0 0 1 58 32" fill="none" stroke="url(#g1)" stroke-width="5" stroke-linecap="round"
+      stroke-dasharray="${pct*81.6} 200"/>
+    <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0%" stop-color="#6FA3D6"/><stop offset="100%" stop-color="${colorVar}"/></linearGradient></defs>
+    <line x1="32" y1="32" x2="${nx}" y2="${ny}" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="32" cy="32" r="3" fill="currentColor"/>
+  </svg>`;
+}
+
+function homeScreen(){
+  return `
+  <div class="appbar">
+    <div class="icon-btn">${I('menu')}</div>
+    <div class="brand"><div class="brand-mark">${I('ring')}</div><div class="brand-word">VindSol</div></div>
+    <div class="icon-btn">${I('bell')}</div>
+  </div>
+  <div class="body">
+    <div class="eyebrow">Air source heat pump</div>
+    <div class="grid2">
+      <div class="tile"><div class="tile-ic">${I('house')}</div><div><div class="tile-title">Domestic</div><div class="tile-sub">up to 55°C</div></div></div>
+      <div class="tile"><div class="tile-ic">${I('building')}</div><div><div class="tile-title">Commercial</div><div class="tile-sub">large scale</div></div></div>
+      <div class="tile"><div class="tile-ic">${I('wave')}</div><div><div class="tile-title">Swim pool</div><div class="tile-sub">70% savings</div></div></div>
+      <div class="tile"><div class="tile-ic">${I('bubbles')}</div><div><div class="tile-title">Spa pool</div><div class="tile-sub">backyard-ready</div></div></div>
+    </div>
+    <div class="eyebrow">Thermodynamic solar</div>
+    <div class="solar-card">
+      <div class="tile-title">Domestic + Commercial panels</div>
+      <div class="tile-sub">solar-thermal collection, heat pump backup</div>
+      <div class="solar-row">
+        <div class="solar-pill">${I('sun')} Domestic</div>
+        <div class="solar-pill">${I('leaf')} Commercial</div>
+      </div>
+    </div>
+  </div>
+  <div class="bottomnav">
+    <div class="navitem active">${I('home')}<span>Home</span></div>
+    <div class="navitem">${I('ring')}<span>Compare</span></div>
+    <div class="navitem">${I('headset')}<span>Support</span></div>
+    <div class="navitem">${I('phone')}<span>Call</span></div>
+  </div>`;
+}
+
+function detailScreen(){
+  return `
+  <div class="appbar">
+    <div class="icon-btn">${I('menu')}</div>
+    <div class="appbar-title">Domestic Unit</div>
+    <div class="icon-btn">${I('bell')}</div>
+  </div>
+  <div class="body">
+    <div class="hero-img">${I('house')}<div class="hero-badge">R410a</div></div>
+    <div class="spec-grid">
+      <div class="spec-cell"><div class="spec-num">55°C</div><div class="spec-cap">Max output</div></div>
+      <div class="spec-cell"><div class="spec-num">Monoblock</div><div class="spec-cap">Format</div></div>
+      <div class="spec-cell"><div class="spec-num">Copper</div><div class="spec-cap">Tube-in-tube</div></div>
+      <div class="spec-cell"><div class="spec-num">Retrofit</div><div class="spec-cap">Install</div></div>
+    </div>
+    <div class="eyebrow">Overview</div>
+    <p class="para">The most efficient way to generate hot water without auxiliary electric heating — engineered for retrofit onto any existing geyser, non-intrusive by design.</p>
+    <div class="eyebrow">Built for</div>
+    <div class="grid2">
+      <div class="tile"><div class="tile-ic">${I('leaf')}</div><div><div class="tile-title">Low carbon</div><div class="tile-sub">cuts CO₂</div></div></div>
+      <div class="tile"><div class="tile-ic">${I('droplet')}</div><div><div class="tile-title">24h supply</div><div class="tile-sub">day / night</div></div></div>
+    </div>
+  </div>`;
+}
+
+function calcScreen(){
+  return `
+  <div class="calc-appbar">
+    <div class="backbtn">${I('arrowleft')}</div>
+    <div class="appbar-title">Pool Calculator</div>
+  </div>
+  <div class="method-tabs">
+    <button class="on" data-m="1">Method 1</button>
+    <button data-m="2">Method 2</button>
+  </div>
+  <div class="body" style="padding-top:2px;">
+    <div class="card">
+      <div class="card-title">Surface heating capacity</div>
+      <div class="field">${I('ruler')}<div class="field-text"><span class="field-label">Length of pool</span><span class="field-value">12 m</span></div></div>
+      <div class="field">${I('ruler')}<div class="field-text"><span class="field-label">Width of pool</span><span class="field-value">6 m</span></div></div>
+      <div class="field">${I('thermo')}<div class="field-text"><span class="field-label">Average heat loss</span><span class="field-value">4 °C</span></div></div>
+      <div class="stat-row"><div class="stat-label">Heat capacity Q2</div><div><span class="stat-value">59.7</span><span class="stat-unit">kW/h</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Supply heating capacity</div>
+      <div class="field">${I('droplet')}<div class="field-text"><span class="field-label">Pool volume</span><span class="field-value">100 m³</span></div></div>
+      <div class="field">${I('percent')}<div class="field-text"><span class="field-label">Water supply</span><span class="field-value">5%</span></div></div>
+      <div class="gauge">
+        ${gaugeSVG(0.62,'#B5652E')}
+        <div class="gauge-meta">Supply <b>15°C</b> → required<br><b>28°C</b> target dial</div>
+      </div>
+      <div class="stat-row"><div class="stat-label">Heat capacity Q3</div><div><span class="stat-value">3.15</span><span class="stat-unit">kW/h</span></div></div>
+    </div>
+    <div style="height:70px;"></div>
+  </div>
+  <div class="total-bar">
+    <div><div class="t1">Total heating capacity</div><div class="t2">62.86 kW/h</div></div>
+    <button class="calc-btn">Recalculate</button>
+  </div>`;
+}
+
+const screens = { home: homeScreen, detail: detailScreen, calc: calcScreen };
+const lightEl = document.getElementById('screenLight');
+const darkEl = document.getElementById('screenDark');
+function render(name){
+  const html = screens[name]();
+  lightEl.innerHTML = html; darkEl.innerHTML = html;
+  bindMethodTabs();
+}
+function bindMethodTabs(){
+  [lightEl, darkEl].forEach(root=>{
+    root.querySelectorAll('.method-tabs button').forEach(b=>b.addEventListener('click', ()=>{
+      [lightEl, darkEl].forEach(r=> r.querySelectorAll('.method-tabs button').forEach(x=>x.classList.toggle('on', x.dataset.m===b.dataset.m)));
+    }));
+  });
+}
+document.querySelectorAll('#screenSeg button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#screenSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    render(btn.dataset.screen);
+  });
+});
+render('home');
+</script>
+</body>
+</html>
